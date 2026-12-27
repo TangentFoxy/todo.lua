@@ -149,7 +149,7 @@ local function save(list)
   if err then error(err) end
 
   local ordered_list = {}
-  for index, item, in pairs(list) do
+  for index, item in pairs(list) do
     table.insert(ordered_list, {index = index, item = item})
   end
   table.sort(ordered_list, function(a, b) return a.index < b.index end)
@@ -228,15 +228,11 @@ local function parse_item(text)
 end
 
 local function add_item(list, text)
-  -- local item = parse_item(text) -- BUG somehow doesn't work
-  -- if not item.creation_date then
-  --   item.creation_date = os.date("%Y-%m-%d")
-  -- end
-  -- table.insert(list, tostring(item))
-
-  -- TEMP this doesn't handle priorities correctly! priorities come before dates
-  if not (text:find(patterns.date) == 1) then
-    text = os.date("%Y-%m-%d") .. " " .. text
+  -- In todo.txt the optional priority comes before the creation date.
+  local priority = text:match("^%(" .. patterns.priority .. "%) +") or ""
+  local rest = text:sub(#priority + 1)
+  if not rest:find("^" .. patterns.date) then
+    text = priority .. os.date("%Y-%m-%d") .. " " .. rest
   end
 
   local last_index = 0
